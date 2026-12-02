@@ -1,9 +1,9 @@
 # 📊 Sistema Gestão Empresarial
-## Resumo:
-Sistema web para gestão de vendas, estoque e clientes, desenvolvido como projeto integrador do curso de Análise e Desenvolvimento de Sistemas.
+## Resumo
+Sistema web ERP em desenvolvimento como projeto integrador do curso de Análise e Desenvolvimento de Sistemas. O MVP atual oferece cadastro e login de usuários, cadastro e consulta de produtos e indicadores de estoque calculados com dados do SQLite.
 
 ### 🎯 Finalidade do Projeto
-Este projeto tem como objetivo desenvolver um sistema de gestão empresarial (ERP) capaz de centralizar e otimizar os principais processos administrativos de uma empresa. A plataforma permite o controle integrado de pedidos, clientes, pagamentos e relatórios, proporcionando mais eficiência, organização e tomada de decisão baseada em dados.
+Este projeto tem como objetivo desenvolver um sistema de gestão empresarial (ERP) capaz de centralizar processos administrativos de pequenos negócios. A proposta de longo prazo inclui pedidos, clientes, pagamentos e relatórios; esses módulos ainda não estão todos implementados. O MVP prioriza autenticação, produtos e acompanhamento básico de estoque.
 
 A proposta é oferecer uma solução prática e acessível para digitalizar operações que muitas vezes ainda são feitas de forma manual ou descentralizada.
 
@@ -19,12 +19,10 @@ O sistema é voltado para:
 
 ---
 
-### 🚀 Principais Benefícios
-- Centralização das informações em um único sistema  
-- Redução de erros operacionais  
-- Automatização de processos (pedidos, pagamentos, relatórios)  
-- Melhor controle financeiro e administrativo  
-- Apoio na tomada de decisões estratégicas  
+### 🚀 Benefícios esperados
+- Reunir informações de produtos e estoque em um único sistema
+- Facilitar a consulta de quantidades e itens que precisam de reposição
+- Evoluir gradualmente para apoiar outros processos administrativos
 
 ---
 
@@ -33,65 +31,74 @@ A plataforma foi pensada para ser intuitiva, eficiente e escalável, podendo ser
 
 ## Infraestrutura Técnica
 
-### 🌐 Frontend Web
+### 🌐 Front-end web
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=222)
+
+### ⚙️ Back-end
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)
 
 
 ### 🗄️ Banco de Dados
 
 ![SQLite](https://img.shields.io/badge/SQLite-07405E?&logo=sqlite&logoColor=white)
 
-## Diagrama de Sequência 
+## Fluxo implementado — diagrama de sequência
 ```mermaid
 sequenceDiagram
-    participant U as Usuário (Funcionário/Admin)
-    participant F as Frontend (Sistema Web)
-    participant B as Backend (Servidor)
-    participant DB as Banco de Dados
-    participant API as API Externa (Pagamentos/Serviços)
+    actor U as Usuário
+    participant W as Navegador
+    participant F as Flask
+    participant DB as SQLite
 
-    U->>F: Acessa o sistema
-    F->>U: Solicita login
+    U->>W: Abre a tela de login
+    W->>F: GET /login
+    F-->>W: Formulário de acesso
+    U->>W: Informa e-mail e senha
+    W->>F: POST /login com token CSRF
+    F->>DB: Busca usuário pelo e-mail
+    DB-->>F: Usuário, hash e situação da conta
+    F->>F: Confere senha e conta ativa
+    alt Credenciais válidas
+        F-->>W: Cria sessão e redireciona para /
+        W->>F: GET /
+        F->>DB: Consulta indicadores e produtos em atenção
+        DB-->>F: Dados atuais de produtos e estoque
+        F-->>W: Renderiza o dashboard
+    else Credenciais inválidas
+        F-->>W: Mostra mensagem de erro no login
+    end
 
-    U->>F: Envia usuário e senha
-    F->>B: Requisição de autenticação
+    U->>W: Envia o formulário de produto
+    W->>F: POST /produtos/novo com token CSRF
+    F->>F: Valida sessão e campos
+    F->>DB: INSERT do produto
+    F->>DB: COMMIT
+    DB-->>F: Confirma gravação
+    F-->>W: Mensagem de sucesso e redirecionamento
+    W->>F: GET /pages/produtos/produtos.html
+    F->>DB: SELECT dos produtos cadastrados
+    DB-->>F: Lista de produtos
+    F-->>W: Renderiza a lista e alertas de estoque
 
-    B->>DB: Verifica credenciais
-    DB-->>B: Retorna resultado
-
-    B-->>F: Autenticação OK
-    F-->>U: Exibe dashboard
-
-    U->>F: Solicita cadastro de pedido
-    F->>B: Envia dados do pedido
-
-    B->>DB: Salva pedido
-    DB-->>B: Confirma salvamento
-
-    B->>API: Processa pagamento
-    API-->>B: Retorna status do pagamento
-
-    B->>DB: Atualiza status do pedido
-    DB-->>B: Confirma atualização
-
-    B-->>F: Envia confirmação
-    F-->>U: Exibe pedido confirmado
-
-    U->>F: Solicita relatório
-    F->>B: Requisição de dados
-
-    B->>DB: Busca dados financeiros
-    DB-->>B: Retorna dados
-
-    B-->>F: Envia relatório
-    F-->>U: Exibe relatório
+    W->>F: GET /health
+    F->>DB: SELECT 1
+    DB-->>F: Conexão disponível
+    F-->>W: JSON com status e banco conectado
 ```
+
+O módulo de faturamento é uma interface visual e ainda não registra vendas no banco. O diagrama não inclui recursos planejados que ainda não estão implementados.
+
 ## Link
 [Diagrama de Estado](https://raw.githubusercontent.com/LeonardoMartins08/sistema-gestao-empresarial/refs/heads/main/Engenharia%20de%20Software/diagrama-estado.md)
 
-[Diagrama de sequência](https://raw.githubusercontent.com/LeonardoMartins08/sistema-gestao-empresarial/refs/heads/main/Engenharia%20de%20Software/Diagrama%20de%20Sequ%C3%AAncia.png)
+[Diagrama de sequência (planejamento anterior)](https://raw.githubusercontent.com/LeonardoMartins08/sistema-gestao-empresarial/refs/heads/main/Engenharia%20de%20Software/Diagrama%20de%20Sequ%C3%AAncia.png)
+
+[Diagrama de sequência do MVP — SVG para banner](Engenharia%20de%20Software/Diagrama_Sequencia_Banner_ERP.svg)
 
 [Caso de uso](github.com/LeonardoMartins08/sistema-gestao-empresarial/blob/main/Engenharia%20de%20Software/Caso%20de%20Uso.png?raw=true)
 
@@ -132,4 +139,8 @@ Na tela **Estoque**, o formulário de produto envia os dados para `POST /produto
 No dashboard, os indicadores de produtos, unidades, valor estimado em estoque e necessidade de reposição são calculados a partir da tabela `produtos`. Os painéis de vendas e atividade recente exibem estados vazios até que existam tabelas e funcionalidades para registrar esses dados.
 
 `database/Estrutura.sql` e `database/Usuarios.sql` são scripts da versão anterior com MySQL e não são usados pelo Flask. O esquema ativo é `database/schema_sqlite.sql`; o banco é o arquivo local `instance/erp.sqlite3`.
+
+## Documentação do projeto
+
+- [Rascunho do relatório de atividades de extensão](Engenharia%20de%20Software/Relatorio_Atividades_Extensao_Sistema_Gestao_Empresarial.docx) — contém campos destacados que o grupo deve preencher e validar antes da entrega.
 
