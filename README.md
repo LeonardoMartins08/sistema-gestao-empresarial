@@ -140,7 +140,3 @@ No dashboard, os indicadores de produtos, unidades, valor estimado em estoque e 
 
 `database/Estrutura.sql` e `database/Usuarios.sql` são scripts da versão anterior com MySQL e não são usados pelo Flask. O esquema ativo é `database/schema_sqlite.sql`; o banco é o arquivo local `instance/erp.sqlite3`.
 
-## Documentação do projeto
-
-- [Rascunho do relatório de atividades de extensão](Engenharia%20de%20Software/Relatorio_Atividades_Extensao_Sistema_Gestao_Empresarial.docx) — contém campos destacados que o grupo deve preencher e validar antes da entrega.
-
